@@ -1,0 +1,141 @@
+{
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "name": "Pterodactyl FiveM",
+    "author": "me@luxxy.xyz",
+    "description": "Runs FiveM for GTAV Legacy or Enhanced and checks for artifact updates on startup.",
+    "features": null,
+    "docker_images": {
+        "FiveM (Legacy default)": "ghcr.io/luxxy-gf/pterodactyl-fivem:latest",
+        "FiveM (Enhanced default)": "ghcr.io/luxxy-gf/pterodactyl-fivem:enhanced"
+    },
+    "file_denylist": [],
+    "startup": "/start.sh",
+    "config": {
+        "files": "{\n    \"server.cfg\": {\n        \"parser\": \"file\",\n        \"find\": {\n            \"endpoint_add_tcp\": \"endpoint_add_tcp \\\"0.0.0.0:{{server.build.default.port}}\\\"\",\n            \"endpoint_add_udp\": \"endpoint_add_udp \\\"0.0.0.0:{{server.build.default.port}}\\\"\",\n            \"sv_hostname\": \"sv_hostname \\\"{{server.build.env.SERVER_HOSTNAME}}\\\"\",\n            \"set sv_licenseKey\": \"set sv_licenseKey {{server.build.env.FIVEM_LICENSE}}\",\n            \"set steam_webApiKey\": \"set steam_webApiKey {{server.build.env.STEAM_WEBAPIKEY}}\",\n            \"sv_maxclients\": \"sv_maxclients {{server.build.env.MAX_PLAYERS}}\"\n        }\n    }\n}",
+        "startup": "{\"done\": [\"succeeded. Welcome!\", \"All ready! Please access:\"]}",
+        "logs": "{}",
+        "stop": "QUIT"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\nset -euo pipefail\ncd /mnt/server\n\nif [[ ! -d resources ]]; then\n    mkdir resources\nfi\nif [[ ! -e server.cfg ]]; then\n    cat > server.cfg <<'CFG'\nendpoint_add_tcp \"0.0.0.0:30120\"\nendpoint_add_udp \"0.0.0.0:30120\"\nsv_hostname \"Pterodactyl FiveM Server\"\nset sv_licenseKey none\nset steam_webApiKey none\nsv_maxclients 10\nCFG\nfi\n",
+            "container": "ghcr.io/parkervcp/installers:debian",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "FiveM Edition",
+            "description": "Leave blank to use the selected image tag’s default, or enter legacy or enhanced. Enable Auto Update when switching editions.",
+            "env_variable": "FIVEM_EDITION",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|in:legacy,enhanced",
+            "field_type": "text"
+        },
+        {
+            "name": "txAdmin Port",
+            "description": "The port for the txAdmin panel",
+            "env_variable": "TXADMIN_PORT",
+            "default_value": "40120",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|integer|between:1,65535",
+            "field_type": "text"
+        },
+        {
+            "name": "Auto Update",
+            "description": "Check for updates on each start. Set to 0 to keep the installed artifact. A fresh server installs its artifact on first start.",
+            "env_variable": "AUTO_UPDATE",
+            "default_value": "1",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|boolean",
+            "field_type": "text"
+        },
+        {
+            "name": "Server Hostname",
+            "description": "The name that shows up in the server browser",
+            "env_variable": "SERVER_HOSTNAME",
+            "default_value": "Pterodactyl FiveM Server",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string",
+            "field_type": "text"
+        },
+        {
+            "name": "Steam Web Api Key",
+            "description": "Use your Steam WebApiKey or set to 'none'. Get your key at https://steamcommunity.com/dev/apikey/",
+            "env_variable": "STEAM_WEBAPIKEY",
+            "default_value": "none",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string",
+            "field_type": "text"
+        },
+        {
+            "name": "FxServer License Key",
+            "description": "Server Key (Required To Start Server)",
+            "env_variable": "FIVEM_LICENSE",
+            "default_value": "none",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:100",
+            "field_type": "text"
+        },
+        {
+            "name": "Enable txAdmin",
+            "description": "Set to 1 to use txAdmin or 0 to launch server.cfg directly.",
+            "env_variable": "TXADMIN_ENABLE",
+            "default_value": "1",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|boolean",
+            "field_type": "text"
+        },
+        {
+            "name": "Max Players",
+            "description": "Set the FX Server max play count",
+            "env_variable": "MAX_PLAYERS",
+            "default_value": "10",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|integer|between:1,64",
+            "field_type": "text"
+        },
+        {
+            "name": "Legacy Artifact Version",
+            "description": "Use latest, recommended, or a Legacy build ID such as 7549-801114291131277b01c25158b4261df6efbbc610. Enhanced uses the current official Linux artifact.",
+            "env_variable": "FIVEM_VERSION",
+            "default_value": "latest",
+            "user_viewable": false,
+            "user_editable": false,
+            "rules": "required|string|max:64",
+            "field_type": "text"
+        },
+        {
+            "name": "Provider Name (Admin)",
+            "description": "this will show on the txadmin panel for advertisers users can not edit or see this",
+            "env_variable": "PROVIDER_NAME",
+            "default_value": "Luxxysystems",
+            "user_viewable": false,
+            "user_editable": false,
+            "rules": "required|string|max:128",
+            "field_type": "text"
+        },
+        {
+            "name": "Provider Logo (Admin)",
+            "description": "this will show on the txadmin panel for advertisers users can not edit or see this",
+            "env_variable": "PROVIDER_LOGO",
+            "default_value": "https://avatars.githubusercontent.com/u/100530350?s=400&u=a73c13a41552c9d5d9c7f6d4bf3b656eb839f9e0&v=4",
+            "user_viewable": false,
+            "user_editable": false,
+            "rules": "required|string|max:200",
+            "field_type": "text"
+        }
+    ]
+}
